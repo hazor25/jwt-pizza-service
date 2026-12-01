@@ -32,6 +32,7 @@ class Metrics {
     res.on('finish', () => {
       this.endpointLatency.totalMs += Date.now() - start;
       this.endpointLatency.count++;
+      if (res.statusCode >= 500) this.requests.errors++;
     });
  
     next();
@@ -115,6 +116,8 @@ class Metrics {
    
     list.push(this.gauge('endpoint_latency', 'ms', avg(this.endpointLatency)));
     list.push(this.gauge('pizza_latency', 'ms', avg(this.pizzaLatency)));
+
+    list.push(this.sum('http_errors', '1', this.requests.errors));
     this.endpointLatency = { totalMs: 0, count: 0 };
     this.pizzaLatency = { totalMs: 0, count: 0 };
  
