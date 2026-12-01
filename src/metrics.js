@@ -6,7 +6,7 @@ const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
 class Metrics {
   constructor() {
     // Cumulative counters (Grafana computes per-minute with rate/increase)
-    this.requests = { total: 0, GET: 0, POST: 0, PUT: 0, DELETE: 0 };
+    this.requests = { total: 0, GET: 0, POST: 0, PUT: 0, DELETE: 0, errors: 0 };
     this.auth = { success: 0, failure: 0 };
     this.pizza = { sold: 0, failures: 0, revenue: 0 };
  
