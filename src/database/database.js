@@ -109,6 +109,14 @@ class DB {
     }
   }
 
+  async getCurrentUser(connection, userId) {
+    const result = await this.query(connection, `SELECT id, name, email FROM user WHERE id=?`, [userId]);
+    const user = result[0];
+    const roleResult = await this.query(connection, `SELECT * FROM userRole WHERE userId=?`, [user.id]);
+    user.roles = roleResult.map((r) => ({ objectId: r.objectId || undefined, role: r.role }));
+    return user;
+  }
+
 
   async listUsers(page = 1, limit = 10, nameFilter = '*') {
     const connection = await this.getConnection();
