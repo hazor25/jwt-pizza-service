@@ -86,6 +86,12 @@ orderRouter.put(
     }
 
     const addMenuItemReq = req.body;
+    const htmlPattern = /[<>]/;
+    if (htmlPattern.test(addMenuItemReq.title) || htmlPattern.test(addMenuItemReq.description) || htmlPattern.test(addMenuItemReq.image)) 
+      {
+      throw new StatusCodeError('menu item fields cannot contain HTML characters', 400);
+    }
+
     await DB.addMenuItem(addMenuItemReq);
     res.send(await DB.getMenu());
   })
