@@ -75,7 +75,16 @@ authRouter.post(
 authRouter.put(
   '/',
   asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
+
+    if (
+      typeof email !== 'string' || email.trim().length === 0 ||
+      typeof password !== 'string' || password.length === 0
+    ) {
+      return res.status(400).json({
+        message: 'email and password are required',
+      });
+    }
     let user;
     try {
       user = await DB.getUser(email, password);

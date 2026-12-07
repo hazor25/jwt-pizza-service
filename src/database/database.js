@@ -58,12 +58,19 @@ class DB {
   }
 
   async getUser(email, password) {
+    if (
+      typeof email !== 'string' || email.trim().length === 0 ||
+      typeof password !== 'string' || password.length === 0
+    ) {
+      throw new StatusCodeError('invalid credentials', 401);
+    }
+
     const connection = await this.getConnection();
     try {
       const userResult = await this.query(connection, `SELECT * FROM user WHERE email=?`, [email]);
       const user = userResult[0];
-      if (!user || (password && !(await bcrypt.compare(password, user.password)))) {
-        throw new StatusCodeError('unknown user', 404);
+      if (!user || !(await bcrypt.compare(password, user.password))) {
+        throw new StatusCodeError('invalid credentials', 401);
       }
 
       const roleResult = await this.query(connection, `SELECT * FROM userRole WHERE userId=?`, [user.id]);
